@@ -274,4 +274,81 @@ public static class GCScriptDateTimeExtensions
         if (date == null) { return false; }
         return date.Value.Date == DateTime.Today.Date;
     }
+
+#if NET6_0_OR_GREATER
+    private static string Formatar(DateOnly data, string formato) => data.ToString(formato, CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// [PT-BR] Converte a data em dd-MM-yyyy, com o separador escolhido.
+    /// [EN] Converts the date to dd-MM-yyyy, with the chosen separator.
+    /// </summary>
+    /// <param name="date">The date.</param>
+    /// <param name="separator">The separator.</param>
+    /// <returns>Returns string in the format of dd-MM-yyyy</returns>
+    public static string ToDDMMYYYY(this DateOnly date, char separator = '-') => Formatar(date, DiaMesAno(separator));
+
+    /// <summary>
+    /// [PT-BR] Converte a data em dd-MM-yyyy, com o separador escolhido; sem data, texto vazio.
+    /// [EN] Converts the date to dd-MM-yyyy, with the chosen separator; without a date, an empty string.
+    /// </summary>
+    /// <param name="date">The date.</param>
+    /// <param name="separator">The separator.</param>
+    /// <returns>Returns string in the format of dd-MM-yyyy</returns>
+    public static string ToDDMMYYYY(this DateOnly? date, char separator = '-')
+        => date is null ? "" : Formatar(date.Value, DiaMesAno(separator));
+
+    /// <summary>
+    /// [PT-BR] Converte a data em yyyy-MM-dd, com o separador escolhido.
+    /// [EN] Converts the date to yyyy-MM-dd, with the chosen separator.
+    /// </summary>
+    /// <param name="date">The date.</param>
+    /// <param name="separator">The separator.</param>
+    /// <returns>Returns string in the format of yyyy-MM-dd</returns>
+    public static string ToYYYYMMDD(this DateOnly date, char separator = '-') => Formatar(date, AnoMesDia(separator));
+
+    /// <summary>
+    /// [PT-BR] Converte a data em yyyy-MM-dd, com o separador escolhido; sem data, texto vazio.
+    /// [EN] Converts the date to yyyy-MM-dd, with the chosen separator; without a date, an empty string.
+    /// </summary>
+    /// <param name="date">The date.</param>
+    /// <param name="separator">The separator.</param>
+    /// <returns>Returns string in the format of yyyy-MM-dd</returns>
+    public static string ToYYYYMMDD(this DateOnly? date, char separator = '-')
+        => date is null ? "" : Formatar(date.Value, AnoMesDia(separator));
+
+    /// <summary>
+    /// [PT-BR] Converte a data em MM-dd-yyyy, com o separador escolhido.
+    /// [EN] Converts the date to MM-dd-yyyy, with the chosen separator.
+    /// </summary>
+    /// <param name="date">The date.</param>
+    /// <param name="separator">The separator.</param>
+    /// <returns>Returns string in the format of MM-dd-yyyy</returns>
+    public static string ToMMDDYYYY(this DateOnly date, char separator = '-') => Formatar(date, MesDiaAno(separator));
+
+    /// <summary>
+    /// [PT-BR] Converte a data em MM-dd-yyyy, com o separador escolhido; sem data, texto vazio.
+    /// [EN] Converts the date to MM-dd-yyyy, with the chosen separator; without a date, an empty string.
+    /// </summary>
+    /// <param name="date">The date.</param>
+    /// <param name="separator">The separator.</param>
+    /// <returns>Returns string in the format of MM-dd-yyyy</returns>
+    public static string ToMMDDYYYY(this DateOnly? date, char separator = '-')
+        => date is null ? "" : Formatar(date.Value, MesDiaAno(separator));
+
+    /// <summary>
+    /// [PT-BR] Indica se a data é hoje, pelo relógio local da máquina.
+    /// [EN] Indicates whether the date is today, by the machine's local clock.
+    /// </summary>
+    /// <param name="date">The date.</param>
+    /// <returns><c>true</c> if the date is today; otherwise, <c>false</c>.</returns>
+    public static bool IsToday(this DateOnly date) => date == DateOnly.FromDateTime(DateTime.Today);
+
+    /// <summary>
+    /// [PT-BR] Indica se a data é hoje, pelo relógio local da máquina; sem data, falso.
+    /// [EN] Indicates whether the date is today, by the machine's local clock; without a date, false.
+    /// </summary>
+    /// <param name="date">The date.</param>
+    /// <returns><c>true</c> if the date is today; otherwise, <c>false</c>.</returns>
+    public static bool IsToday(this DateOnly? date) => date is not null && date.Value.IsToday();
+#endif
 }

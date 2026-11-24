@@ -243,4 +243,62 @@ public class GCScriptDateTimeExtensionsTest
         Assert.Equal("19d05d1998", input.ToDDMMYYYY('d'));
         Assert.Equal("1998M05M19", input.ToYYYYMMDD('M'));
     }
+
+#if NET6_0_OR_GREATER
+    [Fact(DisplayName = "Date formats with DateOnly should return the formatted date")]
+    public void Formats_WithDateOnly_ShouldReturnFormattedDate()
+    {
+        // Arrange
+        var input1 = new DateOnly(1998, 5, 19);
+        var input2 = new DateOnly?(input1);
+
+        // Act / Assert
+        Assert.Equal("19-05-1998", input1.ToDDMMYYYY());
+        Assert.Equal("19/05/1998", input2.ToDDMMYYYY('/'));
+        Assert.Equal("1998-05-19", input1.ToYYYYMMDD());
+        Assert.Equal("1998/05/19", input2.ToYYYYMMDD('/'));
+        Assert.Equal("05-19-1998", input1.ToMMDDYYYY());
+        Assert.Equal("05/19/1998", input2.ToMMDDYYYY('/'));
+    }
+
+    [Fact(DisplayName = "Date formats with null DateOnly should return an empty string")]
+    public void Formats_WithNullDateOnly_ShouldReturnEmptyString()
+    {
+        DateOnly? input = null;
+
+        Assert.Equal("", input.ToDDMMYYYY());
+        Assert.Equal("", input.ToYYYYMMDD());
+        Assert.Equal("", input.ToMMDDYYYY());
+        Assert.False(input.IsToday());
+    }
+
+    [Fact(DisplayName = "Date formats with DateOnly should give the same text in any current culture")]
+    public void Formats_WithDateOnlyAndOtherCurrentCulture_ShouldReturnSameText()
+    {
+        var original = CultureInfo.CurrentCulture;
+        var input = new DateOnly(1998, 5, 19);
+
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("th-TH");
+
+            Assert.Equal("19/05/1998", input.ToDDMMYYYY('/'));
+            Assert.Equal("1998/05/19", input.ToYYYYMMDD('/'));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
+    }
+
+    [Fact(DisplayName = "IsToday with DateOnly should return true only for today")]
+    public void IsToday_WithDateOnly_ShouldReturnTrueOnlyForToday()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        Assert.True(today.IsToday());
+        Assert.True(new DateOnly?(today).IsToday());
+        Assert.False(today.AddDays(-1).IsToday());
+    }
+#endif
 }
