@@ -1,22 +1,47 @@
 ﻿using System;
+using System.Globalization;
 
 namespace GCScript.ExtensionMethods;
 
+/// <summary>
+/// [PT-BR] Formatação e conferência de datas. O texto sai igual em qualquer máquina: a cultura é a invariante (ano
+/// gregoriano) e o separador escolhido entra literal, sem virar o separador da cultura.
+/// [EN] Date formatting and checks. The text is the same on any machine: the culture is invariant (Gregorian year) and the
+/// chosen separator is literal, never replaced by the culture's separator.
+/// </summary>
 public static class GCScriptDateTimeExtensions
 {
+    private const string Iso8601 = @"yyyy-MM-dd'T'HH\:mm\:ss'Z'";
+
+    /// <summary>Três partes com o separador literal entre elas (a barra invertida faz o caractere valer como ele mesmo).</summary>
+    private static string Padrao(string primeira, string segunda, string terceira, char separador)
+        => $@"{primeira}\{separador}{segunda}\{separador}{terceira}";
+
+    private static string DiaMesAno(char separador) => Padrao("dd", "MM", "yyyy", separador);
+
+    private static string AnoMesDia(char separador) => Padrao("yyyy", "MM", "dd", separador);
+
+    private static string MesDiaAno(char separador) => Padrao("MM", "dd", "yyyy", separador);
+
+    private static string HoraMinuto(char separador) => $@"HH\{separador}mm";
+
+    private static string Formatar(DateTime data, string formato) => data.ToString(formato, CultureInfo.InvariantCulture);
+
+    private static string Formatar(DateTimeOffset data, string formato) => data.ToString(formato, CultureInfo.InvariantCulture);
+
     /// <summary>
     /// Converts a given date-time to yyyy-MM-ddTHH:mm:ssZ. You can also specify the separator. 
     /// </summary>
     /// <param name="dateTime">The date time.</param>
     /// <returns>Returns string in the format of yyyy-MM-ddTHH:mm:ssZ</returns>
-    public static string ToISO8601(this DateTime dateTime) => dateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
+    public static string ToISO8601(this DateTime dateTime) => Formatar(dateTime, Iso8601);
 
     /// <summary>
     /// Converts a given date-time to yyyy-MM-ddTHH:mm:ssZ. You can also specify the separator. 
     /// </summary>
     /// <param name="dateTimeOffset">The date time.</param>
     /// <returns>Returns string in the format of yyyy-MM-ddTHH:mm:ssZ</returns>
-    public static string ToISO8601(this DateTimeOffset dateTimeOffset) => dateTimeOffset.ToString("yyyy-MM-ddTHH:mm:ssZ");
+    public static string ToISO8601(this DateTimeOffset dateTimeOffset) => Formatar(dateTimeOffset, Iso8601);
 
     /// <summary>
     /// Converts a given date-time to yyyy-MM-ddTHH:mm:ssZ. You can also specify the separator. 
@@ -26,7 +51,7 @@ public static class GCScriptDateTimeExtensions
     public static string ToISO8601(this DateTime? dateTime)
     {
         if (dateTime == null) { return ""; }
-        return dateTime.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
+        return Formatar(dateTime.Value, Iso8601);
     }
 
     /// <summary>
@@ -37,7 +62,7 @@ public static class GCScriptDateTimeExtensions
     public static string ToISO8601(this DateTimeOffset? dateTimeOffset)
     {
         if (dateTimeOffset == null) { return ""; }
-        return dateTimeOffset.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
+        return Formatar(dateTimeOffset.Value, Iso8601);
     }
 
     /// <summary>
@@ -46,7 +71,7 @@ public static class GCScriptDateTimeExtensions
     /// <param name="dateTime">The date time.</param>
     /// <param name="separator">The separator.</param>
     /// <returns>Returns string in the format of dd-MM-yyyy</returns>
-    public static string ToDDMMYYYY(this DateTime dateTime, char separator = '-') => dateTime.ToString($"dd{separator}MM{separator}yyyy");
+    public static string ToDDMMYYYY(this DateTime dateTime, char separator = '-') => Formatar(dateTime, DiaMesAno(separator));
 
     /// <summary>
     /// Converts a given date-time to dd-MM-yyyy. You can also specify the separator. 
@@ -54,7 +79,7 @@ public static class GCScriptDateTimeExtensions
     /// <param name="dateTimeOffset">The date time.</param>
     /// <param name="separator">The separator.</param>
     /// <returns>Returns string in the format of dd-MM-yyyy</returns>
-    public static string ToDDMMYYYY(this DateTimeOffset dateTimeOffset, char separator = '-') => dateTimeOffset.ToString($"dd{separator}MM{separator}yyyy");
+    public static string ToDDMMYYYY(this DateTimeOffset dateTimeOffset, char separator = '-') => Formatar(dateTimeOffset, DiaMesAno(separator));
 
     /// <summary>
     /// Converts a given date-time to dd-MM-yyyy. You can also specify the separator. 
@@ -65,7 +90,7 @@ public static class GCScriptDateTimeExtensions
     public static string ToDDMMYYYY(this DateTime? dateTime, char separator = '-')
     {
         if (dateTime == null) { return ""; }
-        return dateTime.Value.ToString($"dd{separator}MM{separator}yyyy");
+        return Formatar(dateTime.Value, DiaMesAno(separator));
     }
 
     /// <summary>
@@ -77,7 +102,7 @@ public static class GCScriptDateTimeExtensions
     public static string ToDDMMYYYY(this DateTimeOffset? dateTimeOffset, char separator = '-')
     {
         if (dateTimeOffset == null) { return ""; }
-        return dateTimeOffset.Value.ToString($"dd{separator}MM{separator}yyyy");
+        return Formatar(dateTimeOffset.Value, DiaMesAno(separator));
     }
 
     /// <summary>
@@ -86,7 +111,7 @@ public static class GCScriptDateTimeExtensions
     /// <param name="dateTime">The date time.</param>
     /// <param name="separator">The separator.</param>
     /// <returns>Returns string in the format of yyyy-MM-dd</returns>
-    public static string ToYYYYMMDD(this DateTime dateTime, char separator = '-') => dateTime.ToString($"yyyy{separator}MM{separator}dd");
+    public static string ToYYYYMMDD(this DateTime dateTime, char separator = '-') => Formatar(dateTime, AnoMesDia(separator));
 
     /// <summary>
     /// Converts a given date-time to yyyy-MM-dd. You can also specify the separator. 
@@ -94,7 +119,7 @@ public static class GCScriptDateTimeExtensions
     /// <param name="dateTimeOffset">The date time.</param>
     /// <param name="separator">The separator.</param>
     /// <returns>Returns string in the format of yyyy-MM-dd</returns>
-    public static string ToYYYYMMDD(this DateTimeOffset dateTimeOffset, char separator = '-') => dateTimeOffset.ToString($"yyyy{separator}MM{separator}dd");
+    public static string ToYYYYMMDD(this DateTimeOffset dateTimeOffset, char separator = '-') => Formatar(dateTimeOffset, AnoMesDia(separator));
 
     /// <summary>
     /// Converts a given date-time to yyyy-MM-dd. You can also specify the separator. 
@@ -105,7 +130,7 @@ public static class GCScriptDateTimeExtensions
     public static string ToYYYYMMDD(this DateTime? dateTime, char separator = '-')
     {
         if (dateTime == null) { return ""; }
-        return dateTime.Value.ToString($"yyyy{separator}MM{separator}dd");
+        return Formatar(dateTime.Value, AnoMesDia(separator));
     }
 
     /// <summary>
@@ -117,7 +142,7 @@ public static class GCScriptDateTimeExtensions
     public static string ToYYYYMMDD(this DateTimeOffset? dateTimeOffset, char separator = '-')
     {
         if (dateTimeOffset == null) { return ""; }
-        return dateTimeOffset.Value.ToString($"yyyy{separator}MM{separator}dd");
+        return Formatar(dateTimeOffset.Value, AnoMesDia(separator));
     }
 
     /// <summary>
@@ -126,7 +151,7 @@ public static class GCScriptDateTimeExtensions
     /// <param name="dateTime">The date time.</param>
     /// <param name="separator">The separator.</param>
     /// <returns>Returns string in the format of MM/dd/yyyy</returns>
-    public static string ToMMDDYYYY(this DateTime dateTime, char separator = '-') => dateTime.ToString($"MM{separator}dd{separator}yyyy");
+    public static string ToMMDDYYYY(this DateTime dateTime, char separator = '-') => Formatar(dateTime, MesDiaAno(separator));
 
     /// <summary>
     /// Converts a given date-time to MM/dd/yyyy. You can also specify the separator. 
@@ -134,7 +159,7 @@ public static class GCScriptDateTimeExtensions
     /// <param name="dateTimeOffset">The date time.</param>
     /// <param name="separator">The separator.</param>
     /// <returns>Returns string in the format of MM/dd/yyyy</returns>
-    public static string ToMMDDYYYY(this DateTimeOffset dateTimeOffset, char separator = '-') => dateTimeOffset.ToString($"MM{separator}dd{separator}yyyy");
+    public static string ToMMDDYYYY(this DateTimeOffset dateTimeOffset, char separator = '-') => Formatar(dateTimeOffset, MesDiaAno(separator));
 
     /// <summary>
     /// Converts a given date-time to MM/dd/yyyy. You can also specify the separator. 
@@ -145,7 +170,7 @@ public static class GCScriptDateTimeExtensions
     public static string ToMMDDYYYY(this DateTime? dateTime, char separator = '-')
     {
         if (dateTime == null) { return ""; }
-        return dateTime.Value.ToString($"MM{separator}dd{separator}yyyy");
+        return Formatar(dateTime.Value, MesDiaAno(separator));
     }
 
     /// <summary>
@@ -157,7 +182,7 @@ public static class GCScriptDateTimeExtensions
     public static string ToMMDDYYYY(this DateTimeOffset? dateTimeOffset, char separator = '-')
     {
         if (dateTimeOffset == null) { return ""; }
-        return dateTimeOffset.Value.ToString($"MM{separator}dd{separator}yyyy");
+        return Formatar(dateTimeOffset.Value, MesDiaAno(separator));
     }
 
     /// <summary>
@@ -166,7 +191,7 @@ public static class GCScriptDateTimeExtensions
     /// <param name="dateTime">The date time.</param>
     /// <param name="separator">The separator.</param>
     /// <returns>Returns string in the format of HH:mm</returns>
-    public static string ToHHMM(this DateTime dateTime, char separator = ':') => dateTime.ToString($"HH{separator}mm");
+    public static string ToHHMM(this DateTime dateTime, char separator = ':') => Formatar(dateTime, HoraMinuto(separator));
 
     /// <summary>
     /// Converts a given date-time to HH:mm. You can also specify the separator.
@@ -174,7 +199,7 @@ public static class GCScriptDateTimeExtensions
     /// <param name="dateTimeOffset">The date time.</param>
     /// <param name="separator">The separator.</param>
     /// <returns>Returns string in the format of HH:mm</returns>
-    public static string ToHHMM(this DateTimeOffset dateTimeOffset, char separator = ':') => dateTimeOffset.ToString($"HH{separator}mm");
+    public static string ToHHMM(this DateTimeOffset dateTimeOffset, char separator = ':') => Formatar(dateTimeOffset, HoraMinuto(separator));
 
     /// <summary>
     /// Converts a given date-time to HH:mm. You can also specify the separator.
@@ -185,7 +210,7 @@ public static class GCScriptDateTimeExtensions
     public static string ToHHMM(this DateTime? dateTime, char separator = ':')
     {
         if (dateTime == null) { return ""; }
-        return dateTime.Value.ToString($"HH{separator}mm");
+        return Formatar(dateTime.Value, HoraMinuto(separator));
     }
 
     /// <summary>
@@ -197,7 +222,7 @@ public static class GCScriptDateTimeExtensions
     public static string ToHHMM(this DateTimeOffset? dateTimeOffset, char separator = ':')
     {
         if (dateTimeOffset == null) { return ""; }
-        return dateTimeOffset.Value.ToString($"HH{separator}mm");
+        return Formatar(dateTimeOffset.Value, HoraMinuto(separator));
     }
 
     /// <summary>

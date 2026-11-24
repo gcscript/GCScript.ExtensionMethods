@@ -1,4 +1,5 @@
-﻿using GCScript.ExtensionMethods;
+﻿using System.Globalization;
+using GCScript.ExtensionMethods;
 
 namespace GCScript.ExtensionMethodsTest;
 
@@ -204,5 +205,42 @@ public class GCScriptDateTimeExtensionsTest
         Assert.True(result10);
         Assert.False(result11);
         Assert.False(result12);
+    }
+
+    [Fact(DisplayName = "Date formats should give the same text in any current culture")]
+    public void Formats_WithOtherCurrentCulture_ShouldReturnSameText()
+    {
+        // Arrange: Buddhist calendar (th-TH), "." as date separator (de-DE) and "." as time separator (fi-FI).
+        var original = CultureInfo.CurrentCulture;
+        var input = new DateTime(1998, 5, 19, 9, 50, 29);
+
+        try
+        {
+            foreach (var culture in new[] { "th-TH", "de-DE", "fi-FI" })
+            {
+                CultureInfo.CurrentCulture = new CultureInfo(culture);
+
+                // Act / Assert
+                Assert.Equal("19/05/1998", input.ToDDMMYYYY('/'));
+                Assert.Equal("1998/05/19", input.ToYYYYMMDD('/'));
+                Assert.Equal("05/19/1998", input.ToMMDDYYYY('/'));
+                Assert.Equal("09:50", input.ToHHMM());
+                Assert.Equal("1998-05-19T09:50:29Z", input.ToISO8601());
+                Assert.Equal("19/05/1998", new DateTimeOffset(input).ToDDMMYYYY('/'));
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
+    }
+
+    [Fact(DisplayName = "Separator that is a format letter should be written as itself")]
+    public void ToDDMMYYYY_WithFormatLetterAsSeparator_ShouldWriteTheLetter()
+    {
+        var input = new DateTime(1998, 5, 19);
+
+        Assert.Equal("19d05d1998", input.ToDDMMYYYY('d'));
+        Assert.Equal("1998M05M19", input.ToYYYYMMDD('M'));
     }
 }
