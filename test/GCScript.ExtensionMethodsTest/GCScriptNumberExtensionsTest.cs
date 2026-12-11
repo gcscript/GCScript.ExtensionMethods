@@ -76,4 +76,36 @@ public class GCScriptNumberExtensionsTest {
 		Assert.False(text.TryExtractBrazilianNumber(out decimal number));
 		Assert.Equal(0m, number);
 	}
+
+	[Theory]
+	[InlineData(4.3, "4.3")]
+	[InlineData(1.23, "1.23")]
+	[InlineData(18.8, "18.8")]
+	[InlineData(1234.56, "1234.56")]
+	[InlineData(-5.47, "-5.47")]
+	[InlineData(0.1 + 0.2, "0.3")]          // soma de fórmula: o resto binário some, como no Excel
+	[InlineData(0d, "0")]
+	[InlineData(123456789012345d, "123456789012345")]
+	[InlineData(1e20, "100000000000000000000")]
+	public void TryToDecimal_ValidValues(double value, string expected) {
+		Assert.True(value.TryToDecimal(out decimal number));
+		Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), number);
+	}
+
+	[Fact]
+	public void TryToDecimal_KeepsFifteenSignificantDigits() {
+		Assert.True(1.23456789012345678.TryToDecimal(out decimal number));
+		Assert.Equal(1.23456789012346m, number);
+	}
+
+	[Theory]
+	[InlineData(double.NaN)]
+	[InlineData(double.PositiveInfinity)]
+	[InlineData(double.NegativeInfinity)]
+	[InlineData(1e30)]                       // não cabe em decimal
+	[InlineData(-1e30)]
+	public void TryToDecimal_InvalidValues(double value) {
+		Assert.False(value.TryToDecimal(out decimal number));
+		Assert.Equal(0m, number);
+	}
 }

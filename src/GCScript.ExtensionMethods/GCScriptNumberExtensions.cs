@@ -80,4 +80,32 @@ public static class GCScriptNumberExtensions {
 
 		return NonNumberCharacters.Replace(text, string.Empty).TryParseBrazilianNumber(out number);
 	}
+
+	/// <summary>
+	/// [PT-BR] Converte um double em decimal com 15 dígitos significativos, como o Excel mostra o número: o 4,3 lido de uma planilha vira 4,3, e não 4,2999999999999998223643160600.
+	/// [EN] Converts a double to a decimal with 15 significant digits, the way Excel shows the number: 4.3 read from a spreadsheet becomes 4.3, and not 4.2999999999999998223643160600.
+	/// </summary>
+	/// <remarks>
+	/// [PT-BR] O cast (decimal) mudou no .NET 11: antes arredondava para 15 dígitos significativos, agora converte o valor binário exato do double, e a Microsoft não oferece chave para voltar. Este método dá o mesmo resultado em qualquer runtime, porque arredonda pelo texto com 15 dígitos ("G15") em vez de depender do cast.
+	/// [EN] The (decimal) cast changed in .NET 11: it used to round to 15 significant digits, now it converts the exact binary value of the double, and Microsoft offers no switch to go back. This method gives the same result on any runtime, because it rounds through the text with 15 digits ("G15") instead of relying on the cast.
+	/// </remarks>
+	/// <param name="value">
+	/// [PT-BR] O número em double, como o de uma célula de planilha.
+	/// [EN] The number as a double, such as a spreadsheet cell's.
+	/// </param>
+	/// <param name="number">
+	/// [PT-BR] O número convertido, ou 0 quando o double não cabe em decimal.
+	/// [EN] The converted number, or 0 when the double does not fit in a decimal.
+	/// </param>
+	/// <returns>
+	/// [PT-BR] true se o double é finito e cabe em decimal; false para NaN, infinito ou fora da faixa do decimal.
+	/// [EN] true if the double is finite and fits in a decimal; false for NaN, infinity or outside the decimal range.
+	/// </returns>
+	public static bool TryToDecimal(this double value, out decimal number) {
+		number = 0;
+		if (double.IsNaN(value) || double.IsInfinity(value)) { return false; }
+
+		string text = value.ToString("G15", CultureInfo.InvariantCulture);
+		return decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number);
+	}
 }
